@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-label="MVP Scope Steroid">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e1065"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+<rect width="1200" height="480" fill="url(#g)"/><rect x="900" y="300" width="52" height="120" rx="12" fill="#fbbf24" opacity="0.85"/><rect x="972" y="220" width="52" height="200" rx="12" fill="#ffffff" opacity="0.75"/><rect x="1044" y="260" width="52" height="160" rx="12" fill="#fbbf24" opacity="0.55"/><line x1="880" y1="290" x2="1130" y2="290" stroke="#ffffff" stroke-width="5" stroke-dasharray="16 12"/>
+<text x="70" y="185" font-family="system-ui,sans-serif" font-size="72" font-weight="800" fill="#ffffff">MVP Scope Steroid</text>
+<text x="72" y="245" font-family="system-ui,sans-serif" font-size="30" fill="#ffffff" opacity="0.92">RICE-rank the features. Draw the cut line. Ship the MVP.</text>
+<text x="72" y="330" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#fbbf24">FREE · MIT · LOCAL-FIRST · ONE FILE</text>
+</svg>

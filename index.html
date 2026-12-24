@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MVP Scope Steroid — Score features with RICE, fit them against real capacity, and get a validation plan for everything that survives the cut.</title><meta name="description" content="Score features with RICE, fit them against real capacity, and get a validation plan for everything that survives the cut. Free, MIT, local-first, one file.">
+<style>:root{--bg:#f7f5fc;--card:#fff;--ink:#17202b;--muted:#5b6b7c;--line:#dbe3ec;--accent:#7c3aed;--accent2:#fbbf24;--dark:#2e1065;--soft:#ede9fe}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:var(--accent)}:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.hero{background:linear-gradient(135deg,var(--dark),var(--accent));color:#fff;padding:2.2rem 1.2rem 1.6rem}
+.hero .wrap,main,footer .wrap{max-width:1080px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:700;opacity:.85}
+h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;margin:.3rem 0}.tag{font-size:1.12rem;max-width:42rem;opacity:.95}
+.pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}.pill{border:1px solid #ffffff66;border-radius:999px;padding:.25rem .7rem;font-size:.85rem}
+main{padding:1.2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem;box-shadow:0 2px 14px #0000000d}
+.card h2{margin:.1rem 0 .7rem;font-size:1.15rem}.stat{font-size:1.9rem;font-weight:800;color:var(--accent)}.muted{color:var(--muted);font-size:.92rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:.55rem 0 .2rem}input,select,textarea{width:100%;padding:.6rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:.62rem 1rem;font:inherit;font-weight:700;cursor:pointer;display:inline-block}
+button.secondary{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}button.danger{background:#fff;color:#b91c1c;border:1.5px solid #fca5a5;padding:.3rem .6rem}
+.toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:0 0 1rem}.toolbar .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}.badge{display:inline-block;border-radius:999px;padding:.12rem .55rem;font-size:.8rem;font-weight:700;background:var(--soft);color:var(--accent)}
+.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}.badge.good{background:#dcfce7;color:#166534}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+ul.clean{list-style:none;padding:0;margin:0}ul.clean li{padding:.55rem 0;border-bottom:1px solid var(--line)}
+footer{padding:1rem 1.2rem 2.5rem;color:var(--muted);font-size:.92rem}.sr{position:absolute;left:-9999px}
+details{margin-top:.8rem}summary{cursor:pointer;font-weight:700;color:var(--accent)}code{background:var(--soft);padding:.1rem .35rem;border-radius:6px;word-break:break-all}
+</style></head><body>
+<header class="hero"><div class="wrap"><p class="eyebrow">Startup Wave · Free · MIT · Local-first</p>
+<h1>MVP Scope Steroid</h1><p class="tag">Score features with RICE, fit them against real capacity, and get a validation plan for everything that survives the cut.</p>
+<div class="pills"><span class="pill">RICE scoring</span><span class="pill">Scope cut line</span><span class="pill">Experiment backlog</span><span class="pill">Validation plan</span></div></div></header>
+<main>
+<div class="toolbar" role="toolbar" aria-label="Data tools">
+<button type="button" id="btn-sample">Load sample</button>
+<button type="button" class="secondary" id="btn-export">Export JSON</button>
+<label class="btn secondary" for="file-import" style="margin:0">Import JSON</label>
+<input class="sr" type="file" id="file-import" accept="application/json,.json" aria-label="Import JSON file">
+<span class="sp"></span><button type="button" class="secondary" id="btn-clear">Clear</button>
+<span id="status" role="status" aria-live="polite" class="muted"></span></div>
+
+<section class="grid" aria-label="Scope summary">
+<div class="card"><h2>Capacity</h2><label for="capacity">Person-weeks available</label><input id="capacity" type="number" min="0" step="1">
+<p class="muted" id="s-summary"></p><div class="bar" role="img" aria-label="Capacity used"><i id="s-bar"></i></div></div>
+<div class="card"><h2>In scope</h2><p class="stat" id="s-in">–</p><p class="muted">Features above the cut line.</p></div>
+<div class="card"><h2>Cut</h2><p class="stat" id="s-out">–</p><p class="muted">Deferred, not deleted — they keep their RICE score.</p></div>
+<div class="card"><h2>Top RICE</h2><p class="stat" id="s-top" style="font-size:1.35rem">–</p><p class="muted">Reach × Impact × Confidence ÷ Effort.</p></div>
+</section>
+<section class="grid" style="margin-top:1rem">
+<div class="card"><h2>1 · Add a feature</h2><form id="feat-form">
+<label for="f-name">Feature</label><input id="f-name" required placeholder="e.g. One-click onboarding">
+<div class="row"><div><label for="f-reach">Reach (users / quarter)</label><input id="f-reach" type="number" min="0" required value="1000"></div>
+<div><label for="f-impact">Impact 0–3</label><input id="f-impact" type="number" min="0" max="3" step="0.25" required value="2"></div></div>
+<div class="row"><div><label for="f-conf">Confidence %</label><input id="f-conf" type="number" min="0" max="100" required value="80"></div>
+<div><label for="f-effort">Effort (person-weeks)</label><input id="f-effort" type="number" min="0.5" step="0.5" required value="3"></div></div>
+<label for="f-metric">Success metric</label><input id="f-metric" placeholder="e.g. Activation rate">
+<p><button type="submit">Add feature</button></p></form>
+<p class="muted">Impact scale: 3 = massive, 2 = high, 1 = medium, 0.5 = low, 0.25 = minimal.</p></div>
+<div class="card"><h2>2 · Experiment backlog</h2><form id="exp-form">
+<label for="e-name">Experiment</label><input id="e-name" required placeholder="e.g. Fake-door pricing test">
+<div class="row"><div><label for="e-impact">Impact 0–10</label><input id="e-impact" type="number" min="0" max="10" value="7"></div>
+<div><label for="e-conf">Confidence %</label><input id="e-conf" type="number" min="0" max="100" value="60"></div></div>
+<label for="e-effort">Effort (days)</label><input id="e-effort" type="number" min="1" value="3">
+<p><button type="submit">Add experiment</button></p></form>
+<ul class="clean" id="experiments"></ul></div>
+</section>
+<section class="card" style="margin-top:1rem"><h2>3 · Ranked scope &amp; the cut line</h2>
+<div class="scroll"><table><thead><tr><th>#</th><th>Feature</th><th>RICE</th><th>Effort</th><th>Scope</th><th><span class="sr">Actions</span></th></tr></thead>
+<tbody id="features"></tbody></table></div></section>
+<section class="card" style="margin-top:1rem"><h2>4 · Validation plan (auto-generated for in-scope features)</h2>
+<ul class="clean" id="plan"></ul></section>
+
+</main>
+<footer><div class="wrap"><strong>Honest limits:</strong> RICE is a prioritisation heuristic, not a forecast: garbage reach estimates give confident-looking garbage. The greedy cut does not solve dependencies between features, and validation thresholds are starting points to adapt, not statistical guarantees. Your data stays in this browser (localStorage) unless you export it. No account, no tracking, no paid API.</div></footer>
+<script>
+const APP_KEY='mvp-scope-steroid';
+//PURE_START
+
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,+v||0));
+function riceScore(f){const e=+f.effort;if(!(e>0))return 0;
+ return (+f.reach||0)*clamp(f.impact,0,3)*(clamp(f.confidence,0,100)/100)/e}
+function rankFeatures(features){return[...features].map(f=>({...f,rice:riceScore(f)}))
+ .sort((a,b)=>b.rice-a.rice||a.effort-b.effort)}
+function totalEffort(features){return features.reduce((s,f)=>s+(+f.effort||0),0)}
+function scopeCut(features,capacity){const ranked=rankFeatures(features),inScope=[],outScope=[];let used=0;
+ ranked.forEach(f=>{if(used+(+f.effort||0)<=capacity){inScope.push(f);used+=+f.effort||0}else outScope.push(f)});
+ return{inScope,outScope,used,remaining:Math.max(0,capacity-used),
+  utilization:capacity>0?Math.round(used/capacity*100):0}}
+function validationPlan(inScope){return inScope.map(f=>({feature:f.name,
+ hypothesis:'Users will use "'+f.name+'" weekly without being prompted.',
+ metric:f.metric||'Weekly active users of this feature',
+ threshold:'>= 30% of target users in week 2',
+ durationDays:Math.max(7,Math.min(28,Math.round((+f.effort||1)*7)))}))}
+function experimentPriority(e){const eff=+e.effort;if(!(eff>0))return 0;
+ return Math.round(clamp(e.impact,0,10)*clamp(e.confidence,0,100)/eff)/10}
+function validateFeature(f){const e=[];if(!f.name||!String(f.name).trim())e.push('name required');
+ if(!(+f.reach>=0))e.push('reach must be >= 0');
+ if(!(f.impact>=0&&f.impact<=3))e.push('impact must be 0-3');
+ if(!(f.confidence>=0&&f.confidence<=100))e.push('confidence must be 0-100');
+ if(!(+f.effort>0))e.push('effort must be > 0');return e}
+function cutLineSummary(cut){return cut.inScope.length+' in / '+cut.outScope.length+' out · '+
+ cut.used+' of '+(cut.used+cut.remaining)+' person-weeks used ('+cut.utilization+'%)'}
+
+//PURE_END
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(+n||0);
+const num=(n,d=1)=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:d});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function persist(state){try{localStorage.setItem(APP_KEY,JSON.stringify(state))}catch(e){}}
+function restore(fallback){try{const s=JSON.parse(localStorage.getItem(APP_KEY));return s&&typeof s==='object'?s:fallback}catch(e){return fallback}}
+function setStatus(m){const el=$('#status');if(el)el.textContent=m}
+function wireToolbar(getState,setState,sample){
+ $('#btn-sample').onclick=()=>{setState(structuredClone(sample));setStatus('Sample data loaded.')};
+ $('#btn-clear').onclick=()=>{if(confirm('Clear all local data for this app?')){localStorage.removeItem(APP_KEY);setState(structuredClone(sample.empty));setStatus('Cleared.')}};
+ $('#btn-export').onclick=()=>{const blob=new Blob([JSON.stringify({app:APP_KEY,version:1,exportedAt:new Date().toISOString(),state:getState()},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=APP_KEY+'.json';a.click();URL.revokeObjectURL(a.href);setStatus('JSON exported.')};
+ $('#file-import').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t);setState(j.state||j);setStatus('JSON imported.')}catch(err){setStatus('Import failed: invalid JSON.')}})};
+}
+
+
+const sample={capacity:14,features:[
+ {id:'a',name:'One-click onboarding',reach:4000,impact:3,confidence:80,effort:4,metric:'Activation rate'},
+ {id:'b',name:'Core dashboard',reach:4000,impact:3,confidence:90,effort:6,metric:'Weekly active users'},
+ {id:'c',name:'Email reminders',reach:2500,impact:1,confidence:70,effort:2,metric:'Return rate'},
+ {id:'d',name:'Team roles & permissions',reach:800,impact:2,confidence:60,effort:5,metric:'Teams created'},
+ {id:'e',name:'Dark mode',reach:1500,impact:0.5,confidence:90,effort:1,metric:'Settings visits'},
+ {id:'f',name:'Native mobile app',reach:3000,impact:2,confidence:50,effort:16,metric:'Mobile installs'}],
+ experiments:[
+ {id:'x',name:'Landing page smoke test',impact:9,confidence:70,effort:3},
+ {id:'y',name:'Concierge onboarding for 5 users',impact:8,confidence:80,effort:5},
+ {id:'z',name:'Fake-door pricing test',impact:7,confidence:60,effort:2}]};
+sample.empty={capacity:10,features:[],experiments:[]};
+let state=restore(structuredClone(sample));
+function render(){persist(state);$('#capacity').value=state.capacity;
+ const cut=scopeCut(state.features,state.capacity),ranked=rankFeatures(state.features);
+ const inIds=new Set(cut.inScope.map(f=>f.id));
+ $('#s-in').textContent=cut.inScope.length;$('#s-out').textContent=cut.outScope.length;
+ $('#s-summary').textContent=cutLineSummary(cut);$('#s-bar').style.width=cut.utilization+'%';
+ $('#s-top').textContent=ranked[0]?ranked[0].name+' ('+num(ranked[0].rice,0)+')':'No features yet';
+ $('#features').innerHTML=ranked.map((f,i)=>{const inside=inIds.has(f.id);
+  const cutRow=i>0&&inIds.has(ranked[i-1].id)&&!inside;
+  return (cutRow?'<tr><td colspan="6" style="border-top:3px dashed #dc2626;color:#dc2626;font-weight:800">✂ CUT LINE — everything below waits</td></tr>':'')+
+  `<tr><td>${i+1}</td><td><strong>${esc(f.name)}</strong><br><span class="muted">reach ${num(f.reach,0)} · impact ${f.impact} · conf ${f.confidence}%</span></td>
+   <td><strong>${num(f.rice,0)}</strong></td><td>${f.effort} wk</td>
+   <td><span class="badge ${inside?'good':'bad'}">${inside?'IN':'CUT'}</span></td>
+   <td><button type="button" class="danger" data-del="${f.id}" aria-label="Delete ${esc(f.name)}">Delete</button></td></tr>`}).join('')
+  ||'<tr><td colspan="6" class="muted">No features yet — load the sample or add one.</td></tr>';
+ $('#plan').innerHTML=validationPlan(cut.inScope).map(p=>`<li><strong>${esc(p.feature)}</strong> — ${esc(p.hypothesis)}<br>
+  <span class="muted">Metric: ${esc(p.metric)} · Pass: ${esc(p.threshold)} · Run ${p.durationDays} days</span></li>`).join('')
+  ||'<li class="muted">Nothing in scope yet.</li>';
+ $('#experiments').innerHTML=[...state.experiments].sort((a,b)=>experimentPriority(b)-experimentPriority(a))
+  .map(e=>`<li><strong>${esc(e.name)}</strong> <span class="badge">priority ${experimentPriority(e)}</span>
+   <button type="button" class="danger" data-delexp="${e.id}" aria-label="Delete ${esc(e.name)}" style="float:right">Delete</button><br>
+   <span class="muted">impact ${e.impact}/10 · confidence ${e.confidence}% · ${e.effort} days</span></li>`).join('')
+  ||'<li class="muted">No experiments yet.</li>';
+ $$('[data-del]').forEach(b=>b.onclick=()=>{state.features=state.features.filter(f=>f.id!==b.dataset.del);render()});
+ $$('[data-delexp]').forEach(b=>b.onclick=()=>{state.experiments=state.experiments.filter(e=>e.id!==b.dataset.delexp);render()});}
+$('#capacity').oninput=e=>{state.capacity=+e.target.value||0;render()};
+$('#feat-form').onsubmit=e=>{e.preventDefault();
+ const f={id:uid(),name:$('#f-name').value.trim(),reach:+$('#f-reach').value,impact:+$('#f-impact').value,
+  confidence:+$('#f-conf').value,effort:+$('#f-effort').value,metric:$('#f-metric').value.trim()};
+ const errs=validateFeature(f);if(errs.length){setStatus('Check: '+errs.join('; '));return}
+ state.features.push(f);e.target.reset();render();setStatus(f.name+' added, RICE '+num(riceScore(f),0)+'.')};
+$('#exp-form').onsubmit=e=>{e.preventDefault();
+ state.experiments.push({id:uid(),name:$('#e-name').value.trim(),impact:+$('#e-impact').value,
+  confidence:+$('#e-conf').value,effort:+$('#e-effort').value});e.target.reset();render();setStatus('Experiment added.')};
+wireToolbar(()=>state,s=>{state=Object.assign(structuredClone(sample.empty),s);render()},sample);
+render();
+
+</script></body></html>
