@@ -2,7 +2,10 @@
 
 ![MVP Scope Steroid hero](assets/hero.svg)
 
-> **Score features with RICE, fit them against real capacity, and get a validation plan for everything that survives the cut.**
+**Cut scope, keep the signal.**
+
+> Proof: RICE ranking against real capacity, a greedy cut line that still slots in small features, and a validation experiment for everything that survives.
+> **Try it: open `index.html`, score your features, read the cut line.**
 
 ## The problem
 Every MVP scope meeting ends the same way: everything is "essential", capacity is a vibe, and the launch slips a quarter. Features are argued by volume, not by reach, impact, confidence or effort.
@@ -41,4 +44,3 @@ aid, not financial, legal or HR advice.
 ## Privacy
 Nothing leaves your device. No analytics, no network calls, no personal data
 required — the sample data is fictional.
-
